@@ -121,16 +121,9 @@ window.initMap = function() {
     // Mark initial load as complete
     initialLoadCompleted = true;
     updatePolygons(); // Force initial sync
-
-    // Notify OutSystems that the map is initialized, providing the live map instance
-    if (typeof $actions.MapInitialized === "function") {
-        try {
-            $actions.MapInitialized(map);
-        } catch (err) {
-            console.error("Error calling MapInitialized action:", err);
-        }
-    }
 };
+
+$actions.MapInitialized(window.initMap);
 
 // ===============================
 // Toolbar creation
