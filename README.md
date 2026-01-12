@@ -19,6 +19,7 @@ A lightweight interactive component for creating, editing and managing polygons 
 - Mini toolbar during drawing: Undo + Save/Finish
 - Vertex markers with index labels and per-vertex removal
 - Hover popup for polygons (Delete polygon / Remove vertex)
+- Toggle Drag button (visible only when `Draggable = true`): click to enable/disable drag-and-drop for polygons (dragend triggers update)
 - Automatic polygon ID generation with collision avoidance for loaded polygons
 - Optional: hide Points of Interest (POI) like shops/restaurants with `HidePOI`
 
@@ -31,7 +32,7 @@ A lightweight interactive component for creating, editing and managing polygons 
 - `WigetId` (string) — element id where the map will be mounted (required)
 - `api` (string) — Google Maps API key (required)
 - `Editable` (boolean) — enable drawing/editing controls
-- `Draggable` (boolean) — enable polygon dragging
+- `Draggable` (boolean) — enable polygon dragging. When `true`, a **Toggle Drag** button is shown in the toolbar allowing users to enable/disable drag-and-drop at runtime; when enabled, polygon `dragend` events trigger an update action.
 - `StartPolygons` (string) — JSON string with initial polygons (see schema)
 - `FillColor`, `FillOpacity`, `StrokeColor`, `StrokeWeight` — visual options
 - `BasicMapType` (string) — one of `roadmap|satellite|hybrid|terrain` (defaults to `roadmap`)
@@ -78,6 +79,7 @@ Each polygon exported/imported follows this pattern (the code converts to/from t
 - Live dashed preview line and a small cursor marker while drawing
 - Click the first vertex or its marker to immediately close (if 3+ points)
 - Mini-toolbar shows **Undo** and **Save** while drawing
+- **Toggle Drag** button (visible only when `Draggable = true`): click to enable/disable drag-and-drop for all polygons at runtime; when drag is enabled, moving a polygon fires the `$actions.UpdatePolygon` via `dragend`.
 - Keyboard:
   - Esc — cancel drawing
   - Enter — finish drawing
@@ -98,6 +100,7 @@ Each polygon exported/imported follows this pattern (the code converts to/from t
 - Added: live preview polyline & cursor marker
 - Added: hover popup with Delete + Remove vertex
 - Improved: ID generation uses reserved IDs from loaded polygons
+- Added: Toggle Drag button (shown when `Draggable = true`) to enable/disable drag-and-drop for shapes at runtime
 - Improved: Accessibility/UX (mini-toolbar, keyboard shortcuts, ARIA labels)
 
 ---

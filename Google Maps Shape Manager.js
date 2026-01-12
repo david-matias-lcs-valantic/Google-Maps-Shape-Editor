@@ -22,7 +22,9 @@ let drawingTooltip = null;
 let miniToolbarElement = null;
 let keydownListener = null;
 let mouseMoveListener = null;
-let isDrawing = false; 
+let isDrawing = false;
+// Toggle for enabling polygon drag-and-drop at runtime
+let shapesDraggable = false; 
 
 // ===============================
 // Polygon ID generator
@@ -100,7 +102,8 @@ window.initMap = function() {
     }
 
     map = new google.maps.Map(mapElement, mapOptions);
-    // Create toolbar if editing is enabled
+    // Initialize shapesDraggable according to $parameters and create toolbar if editing is enabled
+    shapesDraggable = !!$parameters.Draggable;
     if ($parameters.Editable) {
         createToolbar();
     }
@@ -161,6 +164,27 @@ function createToolbar() {
     });
 
     container.appendChild(toolbar);
+
+    // If Draggable param is enabled, add a toggle button to enable/disable dragging shapes
+    if ($parameters.Draggable) {
+        const dragBtn = document.createElement('button');
+        dragBtn.id = 'toggleDragBtn';
+        dragBtn.title = 'Toggle drag shapes';
+        dragBtn.setAttribute('aria-label', 'Toggle drag shapes');
+        dragBtn.style.marginLeft = '8px';
+        dragBtn.style.padding = '8px 10px';
+        dragBtn.style.border = 'none';
+        dragBtn.style.background = shapesDraggable ? '#1a73e8' : 'white';
+        dragBtn.style.color = shapesDraggable ? 'white' : '';
+        dragBtn.style.cursor = 'pointer';
+        dragBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M4 7h6V3l6 6-6 6v-4H4zM20 17h-6v4l-6-6 6-6v4h6z" fill="currentColor"/></svg>';
+        dragBtn.onclick = () => toggleShapesDraggable();
+        // Insert before cancel button for visual grouping
+        const cancelBtn = toolbar.querySelector('#cancelDrawBtn');
+        if (cancelBtn) toolbar.insertBefore(dragBtn, cancelBtn);
+        else toolbar.appendChild(dragBtn);
+    }
+
     initToolbarEvents();
 }
 
@@ -170,9 +194,11 @@ function createToolbar() {
 function initToolbarEvents() {
     const drawBtn = document.getElementById("drawPolygonBtn");
     const cancelBtn = document.getElementById("cancelDrawBtn");
+    const dragBtn = document.getElementById("toggleDragBtn");
 
-    drawBtn.onclick = () => isDrawing ? stopDrawing() : startDrawing();
-    cancelBtn.onclick = cancelDrawing;
+    if (drawBtn) drawBtn.onclick = () => isDrawing ? stopDrawing() : startDrawing();
+    if (cancelBtn) cancelBtn.onclick = cancelDrawing;
+    if (dragBtn) dragBtn.onclick = () => toggleShapesDraggable();
 }
 
 // ===============================
@@ -441,9 +467,15 @@ function bindPolygonEvents(polygon) {
         hideDeletePopup(polygon);
     });
 
-    if ($parameters.Draggable) {
-        polygon.addListener("dragend", () => notifyPolygonUpdated(polygon));
-    }
+    // attach dragend listener dynamically based on shapesDraggable state
+    try {
+        if (shapesDraggable) {
+            polygon.__dragListener = polygon.addListener("dragend", () => notifyPolygonUpdated(polygon));
+        } else if (polygon.__dragListener) {
+            google.maps.event.removeListener(polygon.__dragListener);
+            polygon.__dragListener = null;
+        }
+    } catch (err) { /* ignore */ }
 
     if ($parameters.Editable) {
         const path = polygon.getPath();
@@ -1060,6 +1092,9 @@ function removePolygonById(id) {
     // Clean up any delete popup attached to the polygon
     destroyDeletePopup(polygon);
 
+    // Remove drag listener if present
+    try { if (polygon.__dragListener) { google.maps.event.removeListener(polygon.__dragListener); polygon.__dragListener = null; } } catch (err) { /* ignore */ }
+
     polygon.setMap(null);
     shapes.splice(idx, 1);
 
@@ -1073,6 +1108,33 @@ function removePolygonById(id) {
 function updatePolygonsDebounced() {
     clearTimeout(updateTimeout);
     updateTimeout = setTimeout(updatePolygons, 300);
+}
+
+// Toggle helpers for dragging shapes
+function setShapesDraggable(enabled) {
+    shapesDraggable = !!enabled;
+    // Update existing polygons
+    shapes.forEach(s => {
+        try {
+            s.shape.setOptions({ draggable: shapesDraggable });
+            if (shapesDraggable) {
+                if (!s.shape.__dragListener) s.shape.__dragListener = s.shape.addListener('dragend', () => notifyPolygonUpdated(s.shape));
+            } else {
+                if (s.shape.__dragListener) { google.maps.event.removeListener(s.shape.__dragListener); s.shape.__dragListener = null; }
+            }
+        } catch (err) { /* ignore */ }
+    });
+
+    // Update UI state of the toggle button if present
+    const dragBtn = document.getElementById('toggleDragBtn');
+    if (dragBtn) {
+        dragBtn.style.background = shapesDraggable ? '#1a73e8' : 'white';
+        dragBtn.style.color = shapesDraggable ? 'white' : '';
+    }
+}
+
+function toggleShapesDraggable() {
+    setShapesDraggable(!shapesDraggable);
 }
 
 // ===============================
@@ -1108,6 +1170,11 @@ function addPolygons(data) {
         if ($parameters.Editable) {
             bindPolygonEvents(polygon);
         }
+
+        // Ensure drag listener state reflects current toggle
+        try {
+            if (shapesDraggable) polygon.__dragListener = polygon.addListener('dragend', () => notifyPolygonUpdated(polygon));
+        } catch (err) { /* ignore */ }
     });
 }
 
@@ -1121,7 +1188,8 @@ function getPolygonOptions() {
         strokeColor: $parameters.StrokeColor,
         strokeWeight: $parameters.StrokeWeight,
         editable: !!$parameters.Editable,
-        draggable: !!$parameters.Draggable,
+        // Use the runtime toggle state (shapesDraggable) so newly created polygons follow chosen behavior
+        draggable: !!shapesDraggable,
         map
     };
 }
