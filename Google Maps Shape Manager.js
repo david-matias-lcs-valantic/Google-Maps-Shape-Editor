@@ -151,16 +151,9 @@ function createToolbar() {
         <button id="cancelDrawBtn" title="Cancel Drawing">✕</button>
     `;
 
+    ensureGlobalButtonStyle();
     toolbar.querySelectorAll("button").forEach(btn => {
-        btn.style.cssText = `
-            border:none;
-            background:white;
-            padding:8px 10px;
-            cursor:pointer;
-            font-size:14px;
-        `;
-        btn.onmouseenter = () => btn.style.background = "#f1f1f1";
-        btn.onmouseleave = () => btn.style.background = "";
+        btn.classList.add('gmsm-btn','gmsm-btn-ghost');
     });
 
     container.appendChild(toolbar);
@@ -172,11 +165,8 @@ function createToolbar() {
         dragBtn.title = 'Toggle drag shapes';
         dragBtn.setAttribute('aria-label', 'Toggle drag shapes');
         dragBtn.style.marginLeft = '8px';
-        dragBtn.style.padding = '8px 10px';
-        dragBtn.style.border = 'none';
-        dragBtn.style.background = shapesDraggable ? '#1a73e8' : 'white';
-        dragBtn.style.color = shapesDraggable ? 'white' : '';
-        dragBtn.style.cursor = 'pointer';
+        // Use unified classes; toggle active look with 'toggle-active'
+        dragBtn.className = 'gmsm-btn gmsm-btn-ghost' + (shapesDraggable ? ' toggle-active' : '');
         dragBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M4 7h6V3l6 6-6 6v-4H4zM20 17h-6v4l-6-6 6-6v4h6z" fill="currentColor"/></svg>';
         dragBtn.onclick = () => toggleShapesDraggable();
         // Insert before cancel button for visual grouping
@@ -447,9 +437,7 @@ function stopDrawing() {
 function activateDrawButton(active) {
     const btn = document.getElementById("drawPolygonBtn");
     if (!btn) return;
-
-    btn.style.background = active ? "#1a73e8" : "";
-    btn.style.color = active ? "white" : "";
+    btn.classList.toggle('primary', !!active);
 }
 
 // ===============================
@@ -513,22 +501,12 @@ function createDeletePopup(polygon) {
 
     const btnRemoveVertex = document.createElement('button');
     btnRemoveVertex.textContent = 'Remove vertex';
-    btnRemoveVertex.style.padding = '6px 8px';
-    btnRemoveVertex.style.cursor = 'pointer';
-    btnRemoveVertex.style.background = '#ff9800';
-    btnRemoveVertex.style.color = 'white';
-    btnRemoveVertex.style.border = 'none';
-    btnRemoveVertex.style.borderRadius = '3px';
+    btnRemoveVertex.className = 'gmsm-btn warning';
     btnRemoveVertex.style.marginRight = '6px';
 
     const btnDelete = document.createElement('button');
     btnDelete.textContent = 'Delete polygon';
-    btnDelete.style.padding = '6px 8px';
-    btnDelete.style.cursor = 'pointer';
-    btnDelete.style.background = '#e53935';
-    btnDelete.style.color = 'white';
-    btnDelete.style.border = 'none';
-    btnDelete.style.borderRadius = '3px';
+    btnDelete.className = 'gmsm-btn danger';
 
     const btnWrap = document.createElement('div');
     btnWrap.appendChild(btnRemoveVertex);
@@ -794,6 +772,37 @@ function ensureMiniToolbarStyle() {
     document.head.appendChild(s);
 }
 
+function ensureGlobalButtonStyle() {
+    if (document.getElementById('gmsm-global-btn-style')) return;
+    const s = document.createElement('style');
+    s.id = 'gmsm-global-btn-style';
+    s.textContent = `
+    /* Unified button styles for GMSM */
+    .gmsm-btn, .gm-mini-toolbar .gm-btn {
+        border: none;
+        background: #fff;
+        padding: 8px 10px;
+        cursor: pointer;
+        font-size: 14px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #333;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+    }
+    .gmsm-btn:hover, .gm-mini-toolbar .gm-btn:hover { background: #f1f1f1; }
+    .gmsm-btn:active, .gm-mini-toolbar .gm-btn:active { transform: translateY(1px); }
+    .gmsm-btn.primary { background: #1a73e8; color: #fff; border: none; }
+    .gmsm-btn.ghost { background: #fff; color: #333; border: 1px solid rgba(0,0,0,0.06); }
+    .gmsm-btn.toggle-active { background: #1a73e8; color: #fff; }
+    .gmsm-btn.warning { background: #ff9800; color: #fff; }
+    .gmsm-btn.danger { background: #e53935; color: #fff; }
+    `;
+    document.head.appendChild(s);
+}
+
 function createMiniToolbar() {
     if (miniToolbarElement) return miniToolbarElement;
     ensureMiniToolbarStyle();
@@ -805,12 +814,14 @@ function createMiniToolbar() {
     const undoBtn = document.createElement('button');
     undoBtn.type = 'button';
     undoBtn.className = 'gm-btn gm-btn-ghost';
+    undoBtn.classList.add('gmsm-btn','gmsm-btn-ghost');
     undoBtn.innerHTML = '<span class="icon">↺</span><span class="label">Undo</span>';
     undoBtn.setAttribute('aria-label','Undo last point');
 
     const finishBtn = document.createElement('button');
     finishBtn.type = 'button';
     finishBtn.className = 'gm-btn gm-btn-primary';
+    finishBtn.classList.add('gmsm-btn','primary');
     finishBtn.innerHTML = '<span class="icon">✔</span><span class="label">Save</span>';
     finishBtn.setAttribute('aria-label','Finish drawing');
 
@@ -1128,8 +1139,7 @@ function setShapesDraggable(enabled) {
     // Update UI state of the toggle button if present
     const dragBtn = document.getElementById('toggleDragBtn');
     if (dragBtn) {
-        dragBtn.style.background = shapesDraggable ? '#1a73e8' : 'white';
-        dragBtn.style.color = shapesDraggable ? 'white' : '';
+        dragBtn.classList.toggle('toggle-active', shapesDraggable);
     }
 }
 
