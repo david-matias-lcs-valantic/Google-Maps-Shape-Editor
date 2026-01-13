@@ -549,7 +549,7 @@ function createDeletePopup(polygon) {
     label.style.marginBottom = '6px';
     label.style.color = '#333';
     label.style.fontWeight = '600';
-    label.textContent = 'Polygon';
+    label.innerHTML = `<div style="font-size:13px;">${polygon.__id || 'Polygon'}</div>`;
     container.appendChild(label);
 
     const btnRemoveVertex = document.createElement('button');
@@ -627,11 +627,11 @@ function showDeletePopup(polygon, latLng) {
 
     if (typeof polygon.__deletePopupLabel !== 'undefined') {
         if (closest.index >= 0) {
-            polygon.__deletePopupLabel.textContent = `Vertex #${closest.index + 1}`;
+            polygon.__deletePopupLabel.innerHTML = `<div style="font-size:13px;">${polygon.__id || 'Polygon'}</div><div style="font-size:11px;color:#666;margin-top:2px;">Vertex #${closest.index + 1}</div>`;
             polygon.__deletePopupVertexIndex = closest.index;
             if (polygon.__deletePopupRemoveBtn) polygon.__deletePopupRemoveBtn.style.display = '';
         } else {
-            polygon.__deletePopupLabel.textContent = 'Polygon';
+            polygon.__deletePopupLabel.innerHTML = `<div style="font-size:13px;">${polygon.__id || 'Polygon'}</div>`;
             polygon.__deletePopupVertexIndex = null;
             if (polygon.__deletePopupRemoveBtn) polygon.__deletePopupRemoveBtn.style.display = 'none';
         }
