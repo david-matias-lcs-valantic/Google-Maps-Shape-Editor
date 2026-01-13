@@ -120,6 +120,6 @@ The **Google Maps Shape Editor** is ideal for applications that require **intera
 
 ---
 
-## 🤝 Contributions
-
-Contributions are welcome. Feel free to open issues or submit pull requests.
+## 📝 License
+This project is licensed under the BSD 3-Clause License.
+See the full license text in the LICENSE file for details.
