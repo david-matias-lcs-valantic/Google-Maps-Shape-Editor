@@ -1,7 +1,7 @@
 /**
  * ════════════════════════════════════════════════════════════════════════════════
  * PAGE ONREADY INITIALIZATION CODE - ENHANCED VERSION
- * OutSystems ODC - Google Maps Shape Manager
+ * OutSystems ODC - Google Maps Shape Editor
  * ════════════════════════════════════════════════════════════════════════════════
  * 
  * LOCATION: Web Block → Events → Page OnReady → JavaScript Expression
@@ -15,10 +15,10 @@
  */
 
 (function() {
-    // STEP 1: Verify GoogleMapsShapeManager library is loaded
-    if (typeof initializeGoogleMapsShapeManager !== 'function') {
-        console.error('❌ GoogleMapsShapeManager.js not loaded');
-        alert('Error: Google Maps Shape Manager library not initialized');
+    // STEP 1: Verify GoogleMapsShapeEditor library is loaded
+    if (typeof initializeGoogleMapsShapeEditor !== 'function') {
+        console.error('❌ GoogleMapsShapeEditor.js not loaded');
+        alert('Error: Google Maps Shape Editor library not initialized');
         return;
     }
 
@@ -162,9 +162,9 @@
         }
         console.log('═══════════════════════════════════════════════════════════════');
 
-        // STEP 4: Initialize the GoogleMapsShapeManager module
-        console.log('🔧 Initializing GoogleMapsShapeManager...');
-        const initSuccess = initializeGoogleMapsShapeManager(parameters, actions);
+        // STEP 4: Initialize the GoogleMapsShapeEditor module
+        console.log('🔧 Initializing GoogleMapsShapeEditor...');
+        const initSuccess = initializeGoogleMapsShapeEditor(parameters, actions);
         
         if (!initSuccess) {
             console.error('❌ Failed to initialize - invalid parameters');
@@ -182,7 +182,7 @@
         console.log('🗺️  Loading Google Maps API...');
         loadGoogleMapsAPI();
 
-        console.log('✅ Google Maps Shape Manager initialized successfully');
+        console.log('✅ Google Maps Shape Editor initialized successfully');
         console.log('🎯 Ready for user interaction');
 
     } catch (error) {
@@ -198,7 +198,7 @@
  * ════════════════════════════════════════════════════════════════════════════════
  * 
  * 1. VERIFIES
- *    - GoogleMapsShapeManager library is loaded
+ *    - GoogleMapsShapeEditor library is loaded
  *    - All required parameters are present
  *    - OutSystems actions are available
  * 
