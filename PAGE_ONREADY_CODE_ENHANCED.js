@@ -13,7 +13,6 @@
  * - Action availability verification
  * ════════════════════════════════════════════════════════════════════════════════
  */
-
 (function() {
     // STEP 1: Verify GoogleMapsShapeEditor library is loaded
     if (typeof initializeGoogleMapsShapeEditor !== 'function') {
@@ -40,98 +39,103 @@
             StrokeWeight: $parameters.StrokeWeight || 2,
             FillColor: $parameters.FillColor || '#1a73e8',
             FillOpacity: $parameters.FillOpacity || 0.35,
-            ShowRemovePolygonMessagem: $parameters.ShowRemovePolygonMessagem || false
+            ShowRemovePolygonMessagem: $parameters.ShowRemovePolygonMessagem || false,
+            ShowConsoleLogs: $parameters.ShowConsoleLogs || false // New validation
         };
 
+        // Helper function for conditional logging
+        const log = parameters.ShowConsoleLogs ? console.log.bind(console) : () => {};
+        const warn = parameters.ShowConsoleLogs ? console.warn.bind(console) : () => {};
+        const error = parameters.ShowConsoleLogs ? console.error.bind(console) : () => {};
+
         // STEP 3: Create action instances with proper encapsulation and error handling
-        // Each action is wrapped in a function that handles logging and errors
         const actions = {
 
             MapInitialized: (typeof $actions.MapInitialized === 'function')
                 ? function(mapInstance) {
                     try {
-                        console.log('📤 [MapInitialized] Calling OutSystems action with map instance');
+                        log('📤 [MapInitialized] Calling OutSystems action with map instance');
                         const result = $actions.MapInitialized(mapInstance);
-                        console.log('✓ [MapInitialized] Action completed successfully');
+                        log('✓ [MapInitialized] Action completed successfully');
                         return result;
                     } catch (err) {
-                        console.error('❌ [MapInitialized] Action failed:', err.message || err);
+                        error('❌ [MapInitialized] Action failed:', err.message || err);
                         throw err;
                     }
                 }
                 : function(mapInstance) {
-                    console.warn('⚠️ [MapInitialized] Action not available (null). Map instance would have been passed:', mapInstance);
+                    warn('⚠️ [MapInitialized] Action not available (null). Map instance would have been passed:', mapInstance);
                 },
             
             CreatePolygon: (typeof $actions.CreatePolygon === 'function')
                 ? function(payload) {
                     try {
-                        console.log('📤 [CreatePolygon] Calling OutSystems action with payload:', JSON.parse(payload));
+                        log('📤 [CreatePolygon] Calling OutSystems action with payload:', JSON.parse(payload));
                         const result = $actions.CreatePolygon(payload);
-                        console.log('✓ [CreatePolygon] Action completed successfully');
+                        log('✓ [CreatePolygon] Action completed successfully');
                         return result;
                     } catch (err) {
-                        console.error('❌ [CreatePolygon] Action failed:', err.message || err);
+                        error('❌ [CreatePolygon] Action failed:', err.message || err);
                         throw err;
                     }
                 }
                 : function(payload) {
-                    console.warn('⚠️ [CreatePolygon] Action not available (null). Payload would have been:', JSON.parse(payload));
+                    warn('⚠️ [CreatePolygon] Action not available (null). Payload would have been:', JSON.parse(payload));
                 },
             
             UpdatePolygon: (typeof $actions.UpdatePolygon === 'function')
                 ? function(payload) {
                     try {
-                        console.log('📤 [UpdatePolygon] Calling OutSystems action with payload:', JSON.parse(payload));
+                        log('📤 [UpdatePolygon] Calling OutSystems action with payload:', JSON.parse(payload));
                         const result = $actions.UpdatePolygon(payload);
-                        console.log('✓ [UpdatePolygon] Action completed successfully');
+                        log('✓ [UpdatePolygon] Action completed successfully');
                         return result;
                     } catch (err) {
-                        console.error('❌ [UpdatePolygon] Action failed:', err.message || err);
+                        error('❌ [UpdatePolygon] Action failed:', err.message || err);
                         throw err;
                     }
                 }
                 : function(payload) {
-                    console.warn('⚠️ [UpdatePolygon] Action not available (null). Payload would have been:', JSON.parse(payload));
+                    warn('⚠️ [UpdatePolygon] Action not available (null). Payload would have been:', JSON.parse(payload));
                 },
             
             DeletePolygon: (typeof $actions.DeletePolygon === 'function')
                 ? function(payload) {
                     try {
-                        console.log('📤 [DeletePolygon] Calling OutSystems action with payload:', JSON.parse(payload));
+                        log('📤 [DeletePolygon] Calling OutSystems action with payload:', JSON.parse(payload));
                         const result = $actions.DeletePolygon(payload);
-                        console.log('✓ [DeletePolygon] Action completed successfully');
+                        log('✓ [DeletePolygon] Action completed successfully');
                         return result;
                     } catch (err) {
-                        console.error('❌ [DeletePolygon] Action failed:', err.message || err);
+                        error('❌ [DeletePolygon] Action failed:', err.message || err);
                         throw err;
                     }
                 }
                 : function(payload) {
-                    console.warn('⚠️ [DeletePolygon] Action not available (null). Payload would have been:', JSON.parse(payload));
+                    warn('⚠️ [DeletePolygon] Action not available (null). Payload would have been:', JSON.parse(payload));
                 },
             
             ListAllUpdatePolygons: (typeof $actions.ListAllUpdatePolygons === 'function')
                 ? function(payload) {
                     try {
-                        console.log('📤 [ListAllUpdatePolygons] Calling OutSystems action with payload:', JSON.parse(payload));
+                        log('📤 [ListAllUpdatePolygons] Calling OutSystems action with payload:', JSON.parse(payload));
                         const result = $actions.ListAllUpdatePolygons(payload);
-                        console.log('✓ [ListAllUpdatePolygons] Action completed successfully');
+                        log('✓ [ListAllUpdatePolygons] Action completed successfully');
                         return result;
                     } catch (err) {
-                        console.error('❌ [ListAllUpdatePolygons] Action failed:', err.message || err);
+                        error('❌ [ListAllUpdatePolygons] Action failed:', err.message || err);
                         throw err;
                     }
                 }
                 : function(payload) {
-                    console.warn('⚠️ [ListAllUpdatePolygons] Action not available (null). Payload would have been:', JSON.parse(payload));
+                    warn('⚠️ [ListAllUpdatePolygons] Action not available (null). Payload would have been:', JSON.parse(payload));
                 }
         };
 
         // STEP 3.5: Verify which actions are available
-        console.log('═══════════════════════════════════════════════════════════════');
-        console.log('📋 OUTSYSTEMS ACTIONS AVAILABILITY CHECK');
-        console.log('═══════════════════════════════════════════════════════════════');
+        log('═══════════════════════════════════════════════════════════════');
+        log('📋 OUTSYSTEMS ACTIONS AVAILABILITY CHECK');
+        log('═══════════════════════════════════════════════════════════════');
         
         const actionNames = ['MapInitialized', 'CreatePolygon', 'UpdatePolygon', 'DeletePolygon', 'ListAllUpdatePolygons'];
         const availableActions = [];
@@ -139,36 +143,36 @@
         
         actionNames.forEach(actionName => {
             if (typeof $actions[actionName] === 'function') {
-                console.log(`✓ ${actionName}: AVAILABLE`);
+                log(`✓ ${actionName}: AVAILABLE`);
                 availableActions.push(actionName);
             } else {
-                console.log(`✗ ${actionName}: NOT AVAILABLE`);
+                log(`✗ ${actionName}: NOT AVAILABLE`);
                 unavailableActions.push(actionName);
             }
         });
         
-        console.log('═══════════════════════════════════════════════════════════════');
-        console.log(`📊 Status: ${availableActions.length}/${actionNames.length} actions available`);
+        log('═══════════════════════════════════════════════════════════════');
+        log(`📊 Status: ${availableActions.length}/${actionNames.length} actions available`);
         
         if (unavailableActions.length > 0) {
-            console.warn(`⚠️  Missing actions: ${unavailableActions.join(', ')}`);
-            console.warn('   Map will work but these events will not sync to OutSystems');
+            warn(`⚠️  Missing actions: ${unavailableActions.join(', ')}`);
+            warn('   Map will work but these events will not sync to OutSystems');
         }
         
         if (availableActions.length === 0) {
-            console.warn('⚠️  WARNING: No actions available!');
+            warn('⚠️  WARNING: No actions available!');
         } else {
-            console.log(`✓ Ready: ${availableActions.join(', ')}`);
+            log(`✓ Ready: ${availableActions.join(', ')}`);
         }
-        console.log('═══════════════════════════════════════════════════════════════');
+        log('═══════════════════════════════════════════════════════════════');
 
         // STEP 4: Initialize the GoogleMapsShapeEditor module
-        console.log('🔧 Initializing GoogleMapsShapeEditor...');
+        log('🔧 Initializing GoogleMapsShapeEditor...');
         const initSuccess = initializeGoogleMapsShapeEditor(parameters, actions);
         
         if (!initSuccess) {
-            console.error('❌ Failed to initialize - invalid parameters');
-            console.error('Required parameters:', {
+            error('❌ Failed to initialize - invalid parameters');
+            error('Required parameters:', {
                 latitude: parameters.latitude,
                 longitude: parameters.longitude,
                 api: parameters.api ? '***' : 'MISSING',
@@ -179,15 +183,15 @@
         }
 
         // STEP 5: Load Google Maps API and initialize the map
-        console.log('🗺️  Loading Google Maps API...');
+        log('🗺️  Loading Google Maps API...');
         loadGoogleMapsAPI();
 
-        console.log('✅ Google Maps Shape Editor initialized successfully');
-        console.log('🎯 Ready for user interaction');
+        log('✅ Google Maps Shape Editor initialized successfully');
+        log('🎯 Ready for user interaction');
 
     } catch (error) {
-        console.error('❌ Exception during initialization:', error);
-        console.error('Stack:', error.stack);
+        error('❌ Exception during initialization:', error);
+        error('Stack:', error.stack);
         alert('Error initializing map: ' + (error.message || 'Unknown error'));
     }
 })();
